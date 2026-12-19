@@ -15,7 +15,7 @@ pipeline {
       steps {
         withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
           sh '''docker run --rm -u "$(id -u):$(id -g)" -e SONAR_HOST_URL="$SONAR_URL" -e SONAR_TOKEN \
-                -e SONAR_USER_HOME=/usr/src/.sonar -v "$PWD:/usr/src" sonarsource/sonar-scanner-cli'''
+                -e SONAR_USER_HOME=/usr/src/.sonar -v "$PWD:/usr/src" sonarsource/sonar-scanner-cli -Dsonar.working.directory=/usr/src/.scannerwork'''
         }
       }
     }
