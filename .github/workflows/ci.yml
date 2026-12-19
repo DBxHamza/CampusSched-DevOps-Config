@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  build-scan-test:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholders: this run only checks the build and the public pages.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+      POSTGRES_PASSWORD: ci-only
+      AI_SERVICE_KEY: ci-only
+      FIELD_ENCRYPTION_KEY: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: docker compose build
+      - name: Trivy scan
+        run: |
+          for image in app solver; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image \
+              --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 "campussched/$image:latest"
+          done
+      - name: Start the stack
+        run: docker compose up -d && sleep 20
+      - name: UI tests
+        run: bash tests/run.sh

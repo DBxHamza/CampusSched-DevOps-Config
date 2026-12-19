@@ -135,6 +135,7 @@ resource "aws_instance" "server" {
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.server[each.key].id]
   key_name               = aws_key_pair.admin.key_name
+  iam_instance_profile   = try(aws_iam_instance_profile.server[each.key].name, null)
 
   root_block_device {
     volume_size = each.value.disk
