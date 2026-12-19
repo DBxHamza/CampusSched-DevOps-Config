@@ -12,3 +12,4 @@ __pycache__/
 *.pem
 tf.plan
 ansible/inventory.ini
+tests/results/
