@@ -10,3 +10,6 @@ __pycache__/
 *.tfstate.*
 *.tfvars
 *.pem
+tf.plan
+ansible/inventory.ini
+tests/results/
