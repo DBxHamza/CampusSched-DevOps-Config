@@ -29,7 +29,7 @@ locals {
   db_url = "postgresql://campussched:${random_password.ecs[0].result}@localhost:5432/campussched"
   logs = { for c in ["db", "migrate", "solver", "app"] : c => {
     logDriver = "awslogs"
-    options   = { awslogs-group = aws_cloudwatch_log_group.ecs.name, awslogs-region = var.region, awslogs-stream-prefix = c }
+    options   = { awslogs-group = "/ecs/${local.name}", awslogs-create-group = "true", awslogs-region = var.region, awslogs-stream-prefix = c }
   } }
   app_env = [
     { name = "DATABASE_URL", value = local.db_url },
@@ -43,11 +43,6 @@ locals {
   ]
 }
 
-resource "aws_cloudwatch_log_group" "ecs" {
-  name              = "/ecs/${local.name}"
-  retention_in_days = 3
-}
-
 resource "aws_iam_role" "ecs_execution" {
   name = "${local.name}-ecs-execution"
   assume_role_policy = jsonencode({
@@ -59,6 +54,15 @@ resource "aws_iam_role" "ecs_execution" {
 resource "aws_iam_role_policy_attachment" "ecs_execution" {
   role       = aws_iam_role.ecs_execution.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+resource "aws_iam_role_policy" "ecs_logs" {
+  name = "create-log-group"
+  role = aws_iam_role.ecs_execution.id
+  policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "logs:CreateLogGroup", Resource = "*" }]
+  })
 }
 
 resource "aws_ecs_cluster" "main" {

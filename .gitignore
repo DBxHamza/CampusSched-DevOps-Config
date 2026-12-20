@@ -13,3 +13,4 @@ __pycache__/
 tf.plan
 ansible/inventory.ini
 tests/results/
+report/
