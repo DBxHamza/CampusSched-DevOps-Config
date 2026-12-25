@@ -3,6 +3,8 @@
 DevOps semester project built around **CampusSched AI**, a university timetable application. This repository holds the **DevOps configuration only**: infrastructure as code, containers, orchestration, pipelines, tests and monitoring.
 
 > The application source code is private and is **not** included here. The two Dockerfiles show how the app is built, but the repository cannot build the application by itself. Values specific to the author's AWS account are replaced by placeholders such as `__AWS_ACCOUNT_ID__`.
+>
+> GitHub Actions is switched off in this copy, because the workflow in `.github/workflows/ci.yml` needs the application source. It runs in the private repository.
 
 ## The application (three tiers)
 | Tier | Component | Container / Kubernetes object |
